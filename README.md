@@ -333,6 +333,46 @@ export const alertRecipe = recipe({
 });
 ```
 
+Class name types
+
+A **class map** lists the classes a component brings with it — a UI package styled through class names puts them on its own elements. The map is written in the shape `style()` and `recipe()` return, so an imported component is addressed and overridden the same way as an own one. Two types are exported for it:
+
+```ts
+import type { RecipeClassNames, StyleClassName } from '@chalp/vanilla-extract-styled';
+```
+
+- `StyleClassName` — what `style()` returns: a single class name. For a node without variants.
+- `RecipeClassNames<Variants>` — `classNames` of what `recipe()` returns: `{ classNames: { base, variants } }`. For a node that carries variants (placement, state). `Variants` lists them: a variant group, its values and the class of each value.
+
+```ts
+import { globalStyle } from '@vanilla-extract/css';
+import type { RecipeClassNames, StyleClassName } from '@chalp/vanilla-extract-styled';
+
+const PREFIX = 'app-notice';
+
+// A node with placements — the shape of a recipe.
+export const root: RecipeClassNames<{ placement: { top: string; bottom: string } }> = {
+  classNames: {
+    base: PREFIX,
+    variants: {
+      placement: {
+        top: `${PREFIX}-top`,
+        bottom: `${PREFIX}-bottom`,
+      },
+    },
+  },
+};
+
+// A node without variants — the shape of a style.
+export const listContent: StyleClassName = `${PREFIX}-list-content`;
+
+// Names are stored without the leading dot: the selector adds it.
+globalStyle(`.${root.classNames.base}`, { position: 'fixed' });
+globalStyle(`.${listContent}`, { display: 'flex' });
+```
+
+The type checks the map against its own description: a variant group or a variant missing from `Variants` does not compile, like a value missing from a recipe.
+
 Recommendations
 
 - Prefer the `$` prefix for recipe-only props (e.g., `$variant`, `$size`): recipes always get them, while the DOM never does. A component that is not created by `styled()` receives them only when you opt in with `{ forwardTransientProps: true }`. See "Important: prop forwarding" above.
